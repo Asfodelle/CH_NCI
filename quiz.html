@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Швейцарский немецкий или науатль?</title>
+  <style>
+    body { font-family: 'Segoe UI', sans-serif; background: #fefae0; color: #2b2b2b; padding: 30px; max-width: 800px; margin: auto; }
+    img { width: 100%; max-height: 400px; object-fit: contain; margin-bottom: 20px; }
+    h1 { font-size: 28px; margin-top: 10px; }
+    .question { margin-bottom: 20px; padding: 10px; border: 1px solid #ddd; border-radius: 6px; background: #fff; }
+    .question.correct { background-color: #d4f7d4; }
+    .question.incorrect { background-color: #f7d4d4; }
+    .feedback { margin-top: 8px; font-style: italic; }
+    .result { margin-top: 30px; padding: 15px; border: 2px dashed #888; background: #fff; }
+    .signature { margin-top: 40px; font-size: 14px; color: #666; text-align: center; }
+    button { padding: 10px 20px; background: #007a5e; color: white; border: none; font-size: 16px; cursor: pointer; }
+    button:hover { background: #005c47; }
+  </style>
+</head>
+<body>
+
+    <img src="CH_NCI.png" alt="Quiz banner" />
+  <h1>Швейцарский немецкий или науатль?</h1>
+  <p><strong>Отличить Chuchichästli от Huitzilopochtli</strong> — это ещё реально, а вот остальные слова сговорились, чтобы свести тебя с ума. Попробуй угадать, где швейцарский немецкий, а где — науатль. Удачи — она тебе понадобится.</p>
+
+  <form id="quizForm">
+    <!-- Questions -->
+  </form>
+
+  <div class="result" id="resultBox" style="display:none;"></div>
+  <div class="signature">Made by Anna D with ChatGPT and Nano Banana Pro 🍌</div>
+
+  <script>
+    const questions = [
+      { id: "q1", word: "Weggli", correct: "A", explanation: "ch Булочка, мягкий хлебный рулет." },
+      { id: "q2", word: "Metztli", correct: "B", explanation: "nci Луна." },
+      { id: "q3", word: "Cuauhtli", correct: "B", explanation: "nci Орёл." },
+      { id: "q4", word: "Tätschli", correct: "A", explanation: "ch Маленькая котлетка / лепешка из фарша." },
+      { id: "q5", word: "Müesli", correct: "A", explanation: "ну, это было просто :)" },
+      { id: "q6", word: "Huehue", correct: "B", explanation: "nci Старик, старец, старый человек." },
+      { id: "q7", word: "Guetzli", correct: "A", explanation: "ch Печенье, маленькая сладкая выпечка." },
+      { id: "q8", word: "Temachtiani", correct: "B", explanation: "nci Учитель; «тот, кто делает знание»." },
+      { id: "q9", word: "Pinolli", correct: "B", explanation: "nci Толчёная жареная кукурузная мука." },
+      { id: "q10", word: "Tschädere", correct: "A", explanation: "ch Шуметь, визжать, болтать (диалект)." },
+      { id: "q11", word: "Michin", correct: "B", explanation: "nci Рыба." },
+      { id: "q12", word: "Hoi zäme", correct: "A", explanation: "ch «Привет всем»." }
+    ];
+
+    const gradingScale = [
+      { min: 0,  max: 2,   title: "Жертва лингвистического жреца", text: "Ацтеки довольны, швейцарцы в шоке. Ты нажимал(а) кнопки смело, но языки решили пожертвовать тобой первыми." },
+      { min: 3,  max: 5,   title: "Турист в Альпах, случайно попавший в Теночтитлан", text: "Иногда ты отличаешь булочку от божества, но чаще просто кидаешь жребий. Потенциал есть!" },
+      { min: 6,  max: 8,   title: "Ученик многоязычного шамана", text: "Ты уже неплохо чувствуешь, где шале, а где жертвенный камень." },
+      { min: 9,  max: 10,  title: "Сертифицированный переводчик", text: "Ты почти безошибочно отличаешь выпечку от науатльских сущностей. Шаманы готовы консультироваться у тебя." },
+      { min: 11, max: 12,  title: "Двуязычный верховный жрец Chuchichästli-pochtli", text: "Это уже не угадывание, а чистая магия. Ты можешь открывать бюро переводов “От фондю к пернатому змею”." }
+    ];
+
+    // Генерация формы
+    const form = document.getElementById("quizForm");
+    questions.forEach((q, index) => {
+      const div = document.createElement("div");
+      div.className = "question";
+      div.id = q.id;
+      div.innerHTML = `
+        <strong>${index + 1}. ${q.word}</strong><br>
+        <label><input type="radio" name="${q.id}" value="A"> Швейцарский немецкий</label><br>
+        <label><input type="radio" name="${q.id}" value="B"> Науатль</label>
+        <div class="feedback"></div>
+      `;
+      form.appendChild(div);
+    });
+
+    // Подсчёт
+    const resultBox = document.getElementById("resultBox");
+    const button = document.createElement("button");
+    button.innerText = "Проверить ответы";
+    button.type = "button";
+    button.onclick = () => {
+      let score = 0;
+      questions.forEach(q => {
+        const selected = document.querySelector(`input[name="${q.id}"]:checked`);
+        const div = document.getElementById(q.id);
+        const feedback = div.querySelector(".feedback");
+        if (selected) {
+          if (selected.value === q.correct) {
+            score++;
+            div.classList.add("correct");
+            feedback.innerText = `✅ Верно! ${q.explanation}`;
+          } else {
+            div.classList.add("incorrect");
+            feedback.innerText = `❌ Неверно. ${q.explanation}`;
+          }
+        } else {
+          div.classList.add("incorrect");
+          feedback.innerText = `❗ Нет ответа. ${q.explanation}`;
+        }
+      });
+
+      const grade = gradingScale.find(g => score >= g.min && score <= g.max);
+      resultBox.style.display = "block";
+      resultBox.innerHTML = `<strong>Правильных ответов: ${score}/12</strong><br><br><strong>Статус:</strong> ${grade.title}<br><p>${grade.text}</p>`;
+    };
+    form.appendChild(button);
+  </script>
+
+</body>
+</html>
