@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Swiss German or Nahuatl?</title>
+  <style>
+    body { font-family: 'Segoe UI', sans-serif; background: #fefae0; color: #2b2b2b; padding: 30px; max-width: 800px; margin: auto; }
+    img { width: 100%; max-height: 400px; object-fit: contain; margin-bottom: 20px; }
+    h1 { font-size: 28px; margin-top: 10px; }
+    .question { margin-bottom: 20px; padding: 10px; border: 1px solid #ddd; border-radius: 6px; background: #fff; }
+    .question.correct { background-color: #d4f7d4; }
+    .question.incorrect { background-color: #f7d4d4; }
+    .feedback { margin-top: 8px; font-style: italic; }
+    .result { margin-top: 30px; padding: 15px; border: 2px dashed #888; background: #fff; }
+    .signature { margin-top: 40px; font-size: 14px; color: #666; text-align: center; }
+    button { padding: 10px 20px; background: #007a5e; color: white; border: none; font-size: 16px; cursor: pointer; }
+    button:hover { background: #005c47; }
+  </style>
+</head>
+<body>
+
+  <img src="CH_NCI.png" alt="Quiz banner" />
+  <h1>Swiss German or Nahuatl?</h1>
+  <p><strong>Telling apart Chuchichästli and Huitzilopochtli is child's play.</strong> But everything else in this quiz feels like spellcasting under the influence of kirsch. Can you guess which words belong to Swiss German and which ones to Nahuatl — the ancient language of the Aztecs?<br>
+  Best of luck — you'll need divine intervention.</p>
+
+  <form id="quizForm"></form>
+  <div class="result" id="resultBox" style="display:none;"></div>
+  <div class="signature">Made by Anna D with ChatGPT and Nano Banana Pro 🍌</div>
+
+  <script>
+    const questions = [
+      { id: "q1", word: "Ambitzli", correct: "A", explanation: "ch: Ant." },
+      { id: "q2", word: "Metztli", correct: "B", explanation: "nci: Moon." },
+      { id: "q3", word: "Mallinalli", correct: "B", explanation: "nci: Grass." },
+      { id: "q4", word: "Hitzgi", correct: "A", explanation: "ch: Hiccup." },
+      { id: "q5", word: "Müesli", correct: "A", explanation: "ch: This one’s easy :)" },
+      { id: "q6", word: "Huehue", correct: "B", explanation: "nci: Old man." },
+      { id: "q7", word: "Guetzli", correct: "A", explanation: "ch: Cookie." },
+      { id: "q8", word: "Pinolli", correct: "B", explanation: "nci: Ground roasted corn flour." },
+      { id: "q9", word: "Butzli", correct: "A", explanation: "ch: Baby." },
+      { id: "q10", word: "Tochtli", correct: "B", explanation: "nci: Rabbit." },
+      { id: "q11", word: "Michin", correct: "B", explanation: "nci: Fish." },
+      { id: "q12", word: "Hoi zäme", correct: "A", explanation: "ch: “Hi everyone.”" }
+    ];
+
+    const gradingScale = [
+      { min: 0,  max: 2, title: "Lost in Translation (and then offered to the gods)", text: "The Aztec gods thank you for your brave sacrifice! The Swiss are politely pretending they didn’t see your answers." },
+      { min: 3,  max: 5, title: "Lost Tourist Between Alps and Tenochtitlan", text: "You came for cheese and chocolate, but stumbled into a temple. Wrong trip — right spirit." },
+      { min: 6,  max: 8, title: "Apprentice of the Multilingual Shaman", text: "One foot in the Alps, the other in an ancient jungle. The words still blur — but the magic is kicking in." },
+      { min: 9,  max: 10, title: "Certified Translator of the Swiss-Aztec Guild", text: "You can almost perfectly distinguish pastries from Nahuatl spirits. Farmers and shamans alike look at you with respect." },
+      { min: 11, max: 12, title: "Bilingual High Priest of Chuchichästli-pochtli", text: "This isn't guessing — it's magic. You are the chosen conduit between fondue and fire." }
+    ];
+
+    const form = document.getElementById("quizForm");
+
+    questions.forEach((q, i) => {
+      const div = document.createElement("div");
+      div.className = "question";
+      div.id = q.id;
+      div.innerHTML = `
+        <strong>${i + 1}. ${q.word}</strong><br>
+        <label><input type="radio" name="${q.id}" value="A"> Swiss German</label><br>
+        <label><input type="radio" name="${q.id}" value="B"> Nahuatl</label>
+        <div class="feedback"></div>
+      `;
+      form.appendChild(div);
+    });
+
+    const resultBox = document.getElementById("resultBox");
+    const button = document.createElement("button");
+    button.innerText = "Check Answers";
+    button.type = "button";
+    button.onclick = () => {
+      let score = 0;
+      questions.forEach(q => {
+        const selected = document.querySelector(`input[name="${q.id}"]:checked`);
+        const div = document.getElementById(q.id);
+        const feedback = div.querySelector(".feedback");
+        if (selected) {
+          if (selected.value === q.correct) {
+            score++;
+            div.classList.add("correct");
+            feedback.innerText = `✅ Correct! ${q.explanation}`;
+          } else {
+            div.classList.add("incorrect");
+            feedback.innerText = `❌ Wrong. ${q.explanation}`;
+          }
+        } else {
+          div.classList.add("incorrect");
+          feedback.innerText = `❗ No answer. ${q.explanation}`;
+        }
+      });
+
+      const grade = gradingScale.find(g => score >= g.min && score <= g.max);
+      resultBox.style.display = "block";
+      resultBox.innerHTML = `<strong>You got ${score}/12 right</strong><br><br><strong>Status:</strong> ${grade.title}<br><p>${grade.text}</p>`;
+    };
+    form.appendChild(button);
+  </script>
+
+</body>
+</html>
